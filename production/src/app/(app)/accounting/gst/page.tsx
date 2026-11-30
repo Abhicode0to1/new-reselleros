@@ -632,7 +632,7 @@ export default function GstReportPage() {
               </div>
             </div>
             <div className="flex items-center gap-2.5 shrink-0 flex-wrap pt-1 xl:pt-0">
-              <Button variant="primary" onClick={exportGstr1Json} className="bg-emerald hover:bg-emerald/90 text-white shadow-xs">
+              <Button variant="primary" onClick={exportGstr1Json} className="bg-emerald hover:bg-emerald/90 text-on-accent">
                 <Icon name="file" size={14} className="mr-1.5" />
                 Download GSTR-1 JSON (Portal Direct)
               </Button>

@@ -7,8 +7,9 @@
  * white on amber 2.99:1, on rose 3.29:1, on emerald 1.86:1, on slate 2.60:1 (dark).
  * `--on-accent` (globals.css) is white in light and the dark paper in dark, so one
  * class is right in both themes. This scan fails on a `text-white` that sits in the
- * same class string as one of those fills, in the shared component folders — the
- * place every feature copies its buttons from.
+ * same class string as one of those fills, anywhere under src — it started on the
+ * shared component folders and was widened the same day, once the 21 copies in
+ * features and pages were counted.
  *
  * Like `grid-flow-col-reset.test.ts`, this is a source scan because jsdom computes
  * no colour: a rendering test would pass before and after.
@@ -17,9 +18,20 @@ import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 
-const ROOTS = ["src/components/ui", "src/components/shared", "src/components/layout"].map((p) =>
-  path.join(process.cwd(), p)
-);
+const ROOTS = [path.join(process.cwd(), "src")];
+
+/* AGENTS.md §13: the Billing & Subscriptions section belongs to a colleague and is not
+   edited from here. These five lines still carry text-white on a token fill (2.99:1 and
+   worse in dark); they are listed, not fixed, until the owner lifts the block. Remove a
+   path from this list the day it is fixed — a listed file that is already clean fails
+   below, so the list cannot go stale. */
+const BLOCKED_UNTIL_OWNER_LIFTS = [
+  "src/components/features/quotes/solution-package-picker.tsx",
+  "src/components/features/quotes/add-line-item-dialog.tsx",
+  "src/components/features/quotes/lifecycle-stepper.tsx",
+  "src/components/features/subscriptions/reconcile-google-dialog.tsx",
+  "src/app/(app)/customers/page.tsx",
+].map((p) => path.join(process.cwd(), p));
 
 function tsxFiles(dir: string): string[] {
   const out: string[] = [];
@@ -38,18 +50,26 @@ const OFFENDER =
 describe("text on a token fill is on-accent", () => {
   const files = ROOTS.flatMap(tsxFiles);
 
-  it("scanned the shared component folders", () => {
-    expect(files.length).toBeGreaterThan(40);
+  it("scanned the whole app", () => {
+    expect(files.length).toBeGreaterThan(400);
   });
 
-  it("no shared component writes text-white on an amber / rose / emerald / slate fill", () => {
+  it("nothing outside the blocked section writes text-white on an amber / rose / emerald / slate fill", () => {
     const hits: string[] = [];
     for (const f of files) {
+      if (BLOCKED_UNTIL_OWNER_LIFTS.includes(f)) continue;
       const code = fs.readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
       const m = OFFENDER.exec(code);
       if (m) hits.push(`${path.relative(process.cwd(), f)}: ${m[0].slice(0, 80)}`);
     }
     expect(hits, "use text-on-accent (globals.css --on-accent) on a token fill").toEqual([]);
+  });
+
+  it("every blocked-section entry still has the defect (else drop it from the list)", () => {
+    for (const f of BLOCKED_UNTIL_OWNER_LIFTS) {
+      const code = fs.readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+      expect(OFFENDER.test(code), `${path.relative(process.cwd(), f)} is clean now: remove it from BLOCKED_UNTIL_OWNER_LIFTS`).toBe(true);
+    }
   });
 
   it("the token exists in both themes and in the Tailwind map", () => {

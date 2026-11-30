@@ -385,7 +385,7 @@ function StepImport({
               <div
                 className={cn(
                   "mb-2.5 flex h-9 w-9 items-center justify-center rounded-lg",
-                  active ? "bg-amber text-white" : "bg-paper-2 text-ink-3",
+                  active ? "bg-amber text-on-accent" : "bg-paper-2 text-ink-3",
                 )}
               >
                 <Icon name={opt.icon} size={16} />
@@ -768,9 +768,9 @@ export default function SetupPage() {
                   className={cn(
                     "mx-auto mb-1.5 flex h-7 w-7 items-center justify-center rounded-full border-1.5 text-2xs font-semibold",
                     i < step
-                      ? "border-emerald-500 bg-emerald-500 text-white"
+                      ? "border-emerald bg-emerald text-on-accent"
                       : i === step
-                        ? "border-amber bg-amber text-white"
+                        ? "border-amber bg-amber text-on-accent"
                         : "border-hairline bg-paper text-ink-3",
                   )}
                   style={{ borderWidth: "1.5px" }}
