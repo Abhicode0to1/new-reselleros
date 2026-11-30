@@ -1,3 +1,23 @@
+/**
+ * StatusPill — the lifecycle status of a subscription, quote, invoice or payment, as a
+ * pill with a dot that pulses for the live states (active, expiring, overdue).
+ *
+ * ─── TOKENS, NOT THE TAILWIND PALETTE (30 Nov 2026) ──────────────────────────────
+ * Until today this was the one primitive still painted with Tailwind's own palette —
+ * `bg-emerald-500/10 text-emerald-700`, `blue-500`, `teal-500`, `slate-600` — each with a
+ * hand-written `dark:` twin. Those are not the app's colours: `emerald` here is
+ * hsl(142 71% 28%), Tailwind's emerald-700 is a different green, and the blue and teal
+ * exist nowhere else in the app. Every other state surface (Badge, FieldPill, Money, KPI)
+ * reads the `-soft` fill + `-ink` text pairs from globals.css, which already carry a
+ * measured AA pair per theme, so this now does too — and the `dark:` variants go,
+ * because the tokens switch themselves.
+ *
+ * Mapping: green states → emerald, attention → amber, red → rose, informational
+ * (sent) → indigo, inactive (draft, cancelled, unknown) → slate. `accepted` was teal and
+ * is now emerald: a quote the customer accepted is the same kind of good news as a paid
+ * invoice, and the word on the pill tells them apart. `status-pill.test.tsx` fails if a
+ * palette class comes back.
+ */
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
@@ -20,91 +40,33 @@ interface StatusPillProps extends React.HTMLAttributes<HTMLSpanElement> {
   size?: "sm" | "md";
 }
 
-const statusConfig: Record<
-  string,
-  { bg: string; text: string; border: string; dotBg: string; pulseBg: string; defaultLabel: string }
-> = {
-  active: {
-    bg: "bg-emerald-500/10 dark:bg-emerald-500/20",
-    text: "text-emerald-700 dark:text-emerald-300 font-medium",
-    border: "border-emerald-500/20 dark:border-emerald-500/30",
-    dotBg: "bg-emerald-500",
-    pulseBg: "bg-emerald-400",
-    defaultLabel: "Active",
-  },
-  paid: {
-    bg: "bg-emerald-500/10 dark:bg-emerald-500/20",
-    text: "text-emerald-700 dark:text-emerald-300 font-medium",
-    border: "border-emerald-500/20 dark:border-emerald-500/30",
-    dotBg: "bg-emerald-500",
-    pulseBg: "bg-emerald-400",
-    defaultLabel: "Paid",
-  },
-  completed: {
-    bg: "bg-emerald-500/10 dark:bg-emerald-500/20",
-    text: "text-emerald-700 dark:text-emerald-300 font-medium",
-    border: "border-emerald-500/20 dark:border-emerald-500/30",
-    dotBg: "bg-emerald-500",
-    pulseBg: "bg-emerald-400",
-    defaultLabel: "Completed",
-  },
-  expiring: {
-    bg: "bg-amber-500/10 dark:bg-amber-500/20",
-    text: "text-amber-700 dark:text-amber-300 font-medium",
-    border: "border-amber-500/20 dark:border-amber-500/30",
-    dotBg: "bg-amber-500",
-    pulseBg: "bg-amber-400",
-    defaultLabel: "Expiring Soon",
-  },
-  pending: {
-    bg: "bg-amber-500/10 dark:bg-amber-500/20",
-    text: "text-amber-700 dark:text-amber-300 font-medium",
-    border: "border-amber-500/20 dark:border-amber-500/30",
-    dotBg: "bg-amber-500",
-    pulseBg: "bg-amber-400",
-    defaultLabel: "Pending",
-  },
-  sent: {
-    bg: "bg-blue-500/10 dark:bg-blue-500/20",
-    text: "text-blue-700 dark:text-blue-300 font-medium",
-    border: "border-blue-500/20 dark:border-blue-500/30",
-    dotBg: "bg-blue-500",
-    pulseBg: "bg-blue-400",
-    defaultLabel: "Sent",
-  },
-  accepted: {
-    bg: "bg-teal-500/10 dark:bg-teal-500/20",
-    text: "text-teal-700 dark:text-teal-300 font-medium",
-    border: "border-teal-500/20 dark:border-teal-500/30",
-    dotBg: "bg-teal-500",
-    pulseBg: "bg-teal-400",
-    defaultLabel: "Accepted",
-  },
-  overdue: {
-    bg: "bg-rose-500/10 dark:bg-rose-500/20",
-    text: "text-rose-700 dark:text-rose-300 font-medium",
-    border: "border-rose-500/20 dark:border-rose-500/30",
-    dotBg: "bg-rose-500",
-    pulseBg: "bg-rose-400",
-    defaultLabel: "Overdue",
-  },
-  cancelled: {
-    bg: "bg-slate-500/10 dark:bg-slate-500/20",
-    text: "text-slate-600 dark:text-slate-400 font-medium",
-    border: "border-slate-500/20 dark:border-slate-500/30",
-    dotBg: "bg-slate-400",
-    pulseBg: "bg-slate-300",
-    defaultLabel: "Cancelled",
-  },
-  draft: {
-    bg: "bg-slate-500/10 dark:bg-slate-500/20",
-    text: "text-slate-600 dark:text-slate-400 font-medium",
-    border: "border-slate-500/20 dark:border-slate-500/30",
-    dotBg: "bg-slate-400",
-    pulseBg: "bg-slate-300",
-    defaultLabel: "Draft",
-  },
+/** One tone = one fill + one readable text colour + one dot, all from globals.css. */
+type Tone = "emerald" | "amber" | "rose" | "indigo" | "slate";
+
+const TONE_CLASSES: Record<Tone, { bg: string; text: string; border: string; dot: string }> = {
+  emerald: { bg: "bg-emerald-soft", text: "text-emerald-ink", border: "border-emerald/20", dot: "bg-emerald" },
+  amber:   { bg: "bg-amber-soft",   text: "text-amber-ink",   border: "border-amber/20",   dot: "bg-amber" },
+  rose:    { bg: "bg-rose-soft",    text: "text-rose-ink",    border: "border-rose/20",    dot: "bg-rose" },
+  indigo:  { bg: "bg-indigo-soft",  text: "text-indigo-ink",  border: "border-indigo/20",  dot: "bg-indigo" },
+  /* slate has no -ink token: slate on slate-soft is 6.67:1 light / 5.4:1 dark, measured. */
+  slate:   { bg: "bg-slate-soft",   text: "text-slate",       border: "border-slate/20",   dot: "bg-slate" },
 };
+
+const STATUS: Record<StatusType, { tone: Tone; label: string }> = {
+  active:    { tone: "emerald", label: "Active" },
+  paid:      { tone: "emerald", label: "Paid" },
+  completed: { tone: "emerald", label: "Completed" },
+  accepted:  { tone: "emerald", label: "Accepted" },
+  expiring:  { tone: "amber",   label: "Expiring Soon" },
+  pending:   { tone: "amber",   label: "Pending" },
+  sent:      { tone: "indigo",  label: "Sent" },
+  overdue:   { tone: "rose",    label: "Overdue" },
+  draft:     { tone: "slate",   label: "Draft" },
+  cancelled: { tone: "slate",   label: "Cancelled" },
+};
+
+/** The live states: a pulsing dot says "this is changing on its own". */
+const PULSING: ReadonlySet<string> = new Set(["active", "expiring", "overdue"]);
 
 export function StatusPill({
   status,
@@ -114,27 +76,20 @@ export function StatusPill({
   className,
   ...props
 }: StatusPillProps) {
-  const normalizedKey = (status || "").toLowerCase();
-  const config = statusConfig[normalizedKey] || {
-    bg: "bg-slate-500/10 dark:bg-slate-500/20",
-    text: "text-slate-700 dark:text-slate-300 font-medium",
-    border: "border-slate-500/20",
-    dotBg: "bg-slate-500",
-    pulseBg: "bg-slate-400",
-    defaultLabel: status || "Unknown",
-  };
-
-  const displayText = label || config.defaultLabel;
-  const isPulsing = showPulse && (normalizedKey === "active" || normalizedKey === "expiring" || normalizedKey === "overdue");
+  const key = (status || "").toLowerCase();
+  const known = (STATUS as Record<string, { tone: Tone; label: string } | undefined>)[key];
+  const tone = TONE_CLASSES[known?.tone ?? "slate"];
+  const displayText = label || known?.label || status || "Unknown";
+  const isPulsing = showPulse && PULSING.has(key);
 
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 tracking-wide shadow-xs transition-colors",
+        "inline-flex items-center gap-1.5 rounded-full border font-medium tracking-wide transition-colors",
         size === "sm" ? "text-2xs px-2 py-0.25" : "text-xs px-2.5 py-0.5",
-        config.bg,
-        config.text,
-        config.border,
+        tone.bg,
+        tone.text,
+        tone.border,
         className
       )}
       {...props}
@@ -144,11 +99,11 @@ export function StatusPill({
           <span
             className={cn(
               "absolute inline-flex h-full w-full animate-ping rounded-full opacity-75",
-              config.pulseBg
+              tone.dot
             )}
           />
         )}
-        <span className={cn("relative inline-flex h-1.5 w-1.5 rounded-full", config.dotBg)} />
+        <span className={cn("relative inline-flex h-1.5 w-1.5 rounded-full", tone.dot)} />
       </span>
       <span>{displayText}</span>
     </span>

@@ -226,7 +226,7 @@ export function WhatsAppActionDialog({
               size="sm"
               onClick={handleOpenWhatsAppWeb}
               disabled={!cleanPhone}
-              className="gap-1.5 text-xs bg-emerald hover:bg-emerald/90 text-white"
+              className="gap-1.5 text-xs bg-emerald hover:bg-emerald/90 text-on-accent"
             >
               <Icon name="whatsapp" size={14} /> Open WhatsApp
             </Button>

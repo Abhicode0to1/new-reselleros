@@ -101,13 +101,16 @@ const config: Config = {
           DEFAULT: "hsl(var(--slate) / <alpha-value>)",
           soft: "hsl(var(--slate-soft) / <alpha-value>)",
         },
+        /* Text on a full-tone fill (amber, rose, emerald, slate): white in light, dark
+           paper in dark. See the note on --on-accent in globals.css. */
+        "on-accent": "hsl(var(--on-accent) / <alpha-value>)",
         // shadcn/ui compatibility
         border: "hsl(var(--hairline) / <alpha-value>)",
         input: "hsl(var(--hairline) / <alpha-value>)",
         ring: "hsl(var(--amber) / <alpha-value>)",
         primary: {
           DEFAULT: "hsl(var(--amber) / <alpha-value>)",
-          foreground: "hsl(0 0% 100% / <alpha-value>)",
+          foreground: "hsl(var(--on-accent) / <alpha-value>)",
         },
         secondary: {
           DEFAULT: "hsl(var(--paper-2) / <alpha-value>)",
@@ -115,7 +118,7 @@ const config: Config = {
         },
         destructive: {
           DEFAULT: "hsl(var(--rose) / <alpha-value>)",
-          foreground: "hsl(0 0% 100% / <alpha-value>)",
+          foreground: "hsl(var(--on-accent) / <alpha-value>)",
         },
         muted: {
           DEFAULT: "hsl(var(--paper-2) / <alpha-value>)",
