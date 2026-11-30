@@ -86,35 +86,48 @@
     --radius: 8px;
   }
 
+  /* ─── DARK IS CHARCOAL, NOT BLACK (owner, 30 Nov 2026: "bilkul black na dekar koi doosra
+     colour") ─────────────────────────────────────────────────────────────────────────
+     paper was hsl(24 10% 8%) = #161412, which reads as black on most screens. It is now
+     hsl(26 10% 13%) = #24211E, the same warm hue lifted five points, and everything that
+     sits on it moved with it so no pair fell under AA (computed, not eyeballed):
+
+       ink on paper 15.2 · ink-2 9.0 · ink-3 5.7 (5.0 on paper-2) · amber on paper 5.4 ·
+       rose 4.9 · on-accent on amber 5.4 / rose 4.9 / emerald 8.6 / slate 6.2 ·
+       amber-ink on amber-soft 7.8 · rose-ink on rose-soft 6.6 · emerald-ink 7.9
+
+     ink-3 went 55% → 60% because at 55% it fell to 4.3 on the new paper-2. The soft fills
+     went 15–18% → 20–22% so they still sit a step above paper-2 (17%). Do not lower paper
+     again without re-running these numbers. */
   .dark {
-    --paper:           24 10% 8%;
-    --paper-2:         28 8% 12%;
+    --paper:           26 10% 13%;        /* #24211E — warm charcoal, never black (owner, 30 Nov 2026) */
+    --paper-2:         28 9% 17%;        /* #2F2B27 */
     --ink:             45 33% 97%;
     --ink-2:           33 7% 75%;
-    --ink-3:           33 7% 55%;
-    --ink-4:           33 6% 42%;        /* placeholders / hint text (dimmer than real text on dark) */
+    --ink-3:           33 7% 60%;        /* 5.7:1 on paper, 5.0:1 on paper-2 (raised with the surfaces) */
+    --ink-4:           33 6% 48%;        /* placeholders / hint text (dimmer than real text on dark) */
 
-    --hairline:        28 8% 20%;
-    --hairline-strong: 28 8% 30%;
+    --hairline:        28 8% 26%;
+    --hairline-strong: 28 8% 38%;
 
     --amber:           20 95% 55%;
-    --amber-soft:      22 50% 18%;
+    --amber-soft:      22 45% 22%;
     --amber-ink:       28 100% 80%;
 
     --emerald:         142 71% 50%;
-    --emerald-soft:    142 30% 15%;
+    --emerald-soft:    142 28% 20%;
     --emerald-ink:     142 70% 75%;      /* light on dark, as --amber-ink is here */
     --rose:            0 86% 65%;
-    --rose-soft:       0 40% 18%;
+    --rose-soft:       0 36% 22%;
     --rose-ink:        0 90% 80%;        /* light on dark, as --amber-ink is here */
     --indigo:          240 65% 65%;
-    --indigo-soft:     232 30% 18%;
+    --indigo-soft:     232 28% 22%;
     --indigo-ink:      232 50% 80%;
     --slate:           215 25% 65%;
-    --slate-soft:      215 20% 18%;
-    --on-accent:       24 10% 8%;        /* = --paper: dark ink on the lightened fills */
+    --slate-soft:      215 18% 22%;
+    --on-accent:       26 10% 13%;        /* = --paper: dark ink on the lightened fills */
 
-    --background:      24 10% 8%;
+    --background:      26 10% 13%;
     --foreground:      45 33% 97%;
   }
 
